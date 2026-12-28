@@ -1,0 +1,93 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Harness State & Session Files
+stack.json
+*.json.tmp
+*.tmp
+*.restore_tmp
+
+# Environment variables & Secrets
+.env
+.env.local
+*.local
+*.pfx
+*.snk
+
+# IDE & Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# .NET / WinForms Build & IDE Artifacts
+[Bb]in/
+[Oo]bj/
+.vs/
+publish/
+[Tt]est[Rr]esults/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+*.nupkg
+*.snupkg
+*.pdb
+*.trx
+*.coverage
+*.coveragexml
+*.log
+
+# SQLite Local Databases & Backups
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.bak
+backups/
+
+# Local Excel / Export Working Files (uncomment if you do not want to commit .xlsm files)
+# *.xlsm
+# *.xlsx
+
+# agent harness
+AGENTS.md
+.agents/
+harness/
+tools/

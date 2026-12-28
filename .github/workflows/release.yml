@@ -1,0 +1,89 @@
+name: CI & Release (Single-File WinForms EXE)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Optional version label (e.g. v1.0.0) for artifact naming'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore LottoWinForms.sln
+
+      - name: Build solution (Release, warnings as errors)
+        run: dotnet build LottoWinForms.sln -c Release --no-restore "-p:TreatWarningsAsErrors=true" -nologo -v quiet
+
+      - name: Run Excel parity check (if lotto_v3.xlsm is present)
+        shell: pwsh
+        run: |
+          if (Test-Path "lotto_v3.xlsm") {
+            dotnet run --project tools/parity_check/parity_check.csproj --no-build -c Release -- lotto_v3.xlsm
+          } else {
+            Write-Host "lotto_v3.xlsm not found in repo; skipping parity check."
+          }
+
+      - name: Publish single-file Windows x64 executable
+        shell: pwsh
+        run: |
+          dotnet publish src/Lotto.WinForms/Lotto.WinForms.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=none `
+            -o publish/single-file
+
+          $exeSource = Get-ChildItem "publish/single-file/*.exe" | Select-Object -First 1
+          if (-not $exeSource) {
+            throw "No .exe produced in publish/single-file"
+          }
+
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $targetExe = "dist/LottoWinForms-win-x64.exe"
+          Copy-Item $exeSource.FullName $targetExe -Force
+
+          $hash = (Get-FileHash $targetExe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  LottoWinForms-win-x64.exe" | Set-Content -Path "dist/LottoWinForms-win-x64.exe.sha256" -Encoding ascii
+          Get-Item dist/* | Select-Object Name, Length
+
+      - name: Upload single-file EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LottoWinForms-win-x64
+          path: |
+            dist/LottoWinForms-win-x64.exe
+            dist/LottoWinForms-win-x64.exe.sha256
+          if-no-files-found: error
+
+      - name: Create GitHub Release (on tag push v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            dist/LottoWinForms-win-x64.exe
+            dist/LottoWinForms-win-x64.exe.sha256
