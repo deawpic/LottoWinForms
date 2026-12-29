@@ -40,6 +40,7 @@ public interface ILottoRepository
     Task<IReadOnlyList<BetSlip>> GetRecentSlipsAsync(long periodId, int limit = 200, CancellationToken ct = default);
     Task<int> DeleteLastSlipAsync(long periodId, CancellationToken ct = default);
     Task<int> DeleteSlipAsync(long periodId, long slipId, CancellationToken ct = default);
+    Task<int> DeleteSlipsByEntryModeAsync(long periodId, EntryMode mode, CancellationToken ct = default);
     Task<(int DeletedRows, decimal DeletedAmount)> DeleteBetLinesAsync(long periodId, IReadOnlyList<long> lineIds, CancellationToken ct = default);
     Task<(int DeletedRows, decimal DeletedAmount)> ClearBetsAsync(long periodId, BetType? betType, CancellationToken ct = default);
     Task<(int Count, decimal TotalAmount)> GetBetTotalsAsync(long periodId, BetType? betType = null, CancellationToken ct = default);
@@ -83,7 +84,7 @@ public sealed record ImportSummary(
 
 public interface ILegacyXlsmImporter
 {
-    Task<ImportSummary> ImportAsync(string xlsmPath, long targetPeriodId, CancellationToken ct = default);
+    Task<ImportSummary> ImportAsync(string xlsmPath, long targetPeriodId, bool replaceExistingImports = true, CancellationToken ct = default);
 }
 
 public interface IExcelExporter

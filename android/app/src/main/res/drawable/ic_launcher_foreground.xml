@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Minimal rounded ticket / ledger card inside 66x66 safe zone -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M36,31h36a5,5 0 0,1 5,5v36a5,5 0 0,1 -5,5h-36a5,5 0 0,1 -5,-5v-36a5,5 0 0,1 5,-5z" />
+
+    <!-- Top horizontal bar -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M41,42.5h18a2.5,2.5 0 0,1 0,5h-18a2.5,2.5 0 0,1 0,-5z" />
+
+    <!-- Accent dot (lucky number / precision mark) -->
+    <path
+        android:fillColor="#FFF59E0B"
+        android:pathData="M65.5,41a4,4 0 1,1 0,8a4,4 0 1,1 0,-8z" />
+
+    <!-- Middle bar -->
+    <path
+        android:fillColor="#FF93C5FD"
+        android:pathData="M41,52.5h26a2.5,2.5 0 0,1 0,5h-26a2.5,2.5 0 0,1 0,-5z" />
+
+    <!-- Bottom bar -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M41,62.5h16a2.5,2.5 0 0,1 0,5h-16a2.5,2.5 0 0,1 0,-5z" />
+</vector>

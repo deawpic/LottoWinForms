@@ -30,6 +30,7 @@ When explicitly instructed to test, enforce these token-saving guardrails:
   - **Go:** `go test -v -run <TestName> <pkg>`
   - **Rust:** `cargo test <test_name> -- --nocapture` (stop on first failure)
   - **C# / .NET:** `dotnet test <path> --filter <TestName> --verbosity quiet --no-restore`
+  - **Kotlin / Android (Gradle):** `.\gradlew.bat :<module>:testDebugUnitTest --tests <TestName> --no-daemon`
 
 ### C. Strict Auto-Fix Loop Limit (Max 2 Attempts)
 - You are strictly limited to a **maximum of 2 auto-fix attempts** if a test fails.
@@ -41,5 +42,5 @@ When explicitly instructed to test, enforce these token-saving guardrails:
 
 ## 4. LIGHTWEIGHT VERIFICATION ALTERNATIVE
 For baseline correctness without token bloat, prefer static type checkers and linters over unit tests:
-- Run fast syntax/type checks only (e.g., `tsc --noEmit`, `mypy --quick`, `ruff check`, `dotnet build --no-restore -nologo -v quiet`).
+- Run fast syntax/type checks only (e.g., `tsc --noEmit`, `mypy --quick`, `ruff check`, `dotnet build --no-restore -nologo -v quiet`). For Android (`android/`), do **not** build Debug/Release APKs locally—the user builds APKs in Android Studio.
 - Stop once static analysis passes.

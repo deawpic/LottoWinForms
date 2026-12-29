@@ -86,6 +86,27 @@ backups/
 # *.xlsm
 # *.xlsx
 
+# Android / Gradle Build & Signing Artifacts
+android/.gradle/
+android/.kotlin/
+android/.cxx/
+android/.navigation/
+android/**/build/
+android/app/release/
+android/local.properties
+.externalNativeBuild/
+output-metadata.json
+*.apk
+*.aab
+*.ap_
+*.dex
+*.idsig
+*.hprof
+*.keystore
+*.jks
+*.iml
+captures/
+
 # agent harness
 AGENTS.md
 .agents/

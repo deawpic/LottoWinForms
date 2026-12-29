@@ -13,7 +13,7 @@ namespace Lotto.Infrastructure.Excel;
 /// </summary>
 public sealed class LegacyXlsmImporter(ILottoRepository repo) : ILegacyXlsmImporter
 {
-    public async Task<ImportSummary> ImportAsync(string xlsmPath, long targetPeriodId, CancellationToken ct = default)
+    public async Task<ImportSummary> ImportAsync(string xlsmPath, long targetPeriodId, bool replaceExistingImports = true, CancellationToken ct = default)
     {
         if (!File.Exists(xlsmPath))
             throw new FileNotFoundException("ไม่พบไฟล์ .xlsm ที่เลือก", xlsmPath);
@@ -31,8 +31,9 @@ public sealed class LegacyXlsmImporter(ILottoRepository repo) : ILegacyXlsmImpor
             using var stream = new FileStream(xlsmPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             using var workbook = new XLWorkbook(stream);
 
-            // 1. RATELIMIT
-            if (workbook.Worksheets.TryGetWorksheet("RATELIMIT", out var wsRate))
+            // 1. RATELIMIT (optional — single-sheet SELL_import.xlsm has no RATELIMIT)
+            var wsRate = FindWorksheet(workbook, "RATELIMIT");
+            if (wsRate is not null)
             {
                 (string Cell, BetType Type)[] rateMap =
                 [
@@ -77,11 +78,14 @@ public sealed class LegacyXlsmImporter(ILottoRepository repo) : ILegacyXlsmImpor
             }
             else
             {
-                warnings.Add("ไม่พบชีต RATELIMIT — ใช้ค่าเริ่มต้น");
+                warnings.Add("ไม่พบชีต RATELIMIT — ใช้อัตราจ่ายและเลขอั้นเดิม");
             }
 
-            // 2. SELL (7 groups starting row 29)
-            if (workbook.Worksheets.TryGetWorksheet("SELL", out var wsSell))
+            // 2. SELL (7 groups starting row 29) — fallback to sole sheet if workbook has only 1 sheet
+            var wsSell = FindWorksheet(workbook, "SELL")
+                ?? (workbook.Worksheets.Count == 1 ? workbook.Worksheets.First() : null);
+            bool hasSellSheet = wsSell is not null;
+            if (wsSell is not null)
             {
                 (int NumCol, int AmtCol, int CustCol, BetType Type)[] groups =
                 [
@@ -127,7 +131,8 @@ public sealed class LegacyXlsmImporter(ILottoRepository repo) : ILegacyXlsmImpor
             }
 
             // 3. PRIZE (C6:N6)
-            if (workbook.Worksheets.TryGetWorksheet("PRIZE", out var wsPrize))
+            var wsPrize = FindWorksheet(workbook, "PRIZE");
+            if (wsPrize is not null)
             {
                 string Slot(int col, int digits)
                 {
@@ -144,9 +149,13 @@ public sealed class LegacyXlsmImporter(ILottoRepository repo) : ILegacyXlsmImpor
             }
 
             // Persist cleanly into SQLite
-            await repo.SavePayoutRatesAsync(targetPeriodId, rates, ct);
+            if (ratesCount > 0)
+                await repo.SavePayoutRatesAsync(targetPeriodId, rates, ct);
             if (limits.Count > 0)
                 await repo.ReplaceNumberLimitsAsync(targetPeriodId, limits, ct);
+
+            if (hasSellSheet && replaceExistingImports)
+                await repo.DeleteSlipsByEntryModeAsync(targetPeriodId, EntryMode.ImportXlsm, ct);
 
             int linesImported = slips.Count > 0
                 ? await repo.BulkImportBetsAsync(targetPeriodId, slips, ct)
@@ -162,10 +171,15 @@ public sealed class LegacyXlsmImporter(ILottoRepository repo) : ILegacyXlsmImpor
                     ratesCount,
                     limitsCount = limits.Count,
                     linesImported,
-                    resultsCount
+                    resultsCount,
+                    replaceExistingImports
                 }), ct);
 
             return new ImportSummary(ratesCount, limits.Count, linesImported, resultsCount, warnings);
         }, ct);
     }
+
+    private static IXLWorksheet? FindWorksheet(XLWorkbook workbook, string targetName) =>
+        workbook.Worksheets.FirstOrDefault(ws =>
+            string.Equals(ws.Name.Trim(), targetName, StringComparison.OrdinalIgnoreCase));
 }

@@ -387,7 +387,7 @@ public sealed class MainForm : Form
         try
         {
             Cursor = Cursors.WaitCursor;
-            var summary = await _importer.ImportAsync(ofd.FileName, _currentPeriodId);
+            var summary = await _importer.ImportAsync(ofd.FileName, _currentPeriodId, replaceExistingImports: true);
             await ShowMenuAsync(_activeMenuKey);
             await RefreshStatusBarAsync();
 
@@ -395,12 +395,16 @@ public sealed class MainForm : Form
                 ? "\n\nคำเตือน:\n- " + string.Join("\n- ", summary.Warnings)
                 : string.Empty;
 
+            var detailText = summary.PayoutRatesImported == 0 && summary.LimitsImported == 0
+                ? $"นำเข้าสำเร็จ: โพย {summary.BetLinesImported:#,##0} รายการ (ใช้อัตราจ่ายและเลขอั้นเดิม)"
+                : $"นำเข้าข้อมูลสำเร็จ (ไม่รัน Macro/VBA):\n" +
+                  $"- อัตราจ่ายปกติ: {summary.PayoutRatesImported} รายการ\n" +
+                  $"- เลขอั้น: {summary.LimitsImported} รายการ\n" +
+                  $"- รายการโพย: {summary.BetLinesImported:#,##0} รายการ\n" +
+                  $"- ผลรางวัล: {summary.ResultsImported} ช่อง";
+
             MessageBox.Show(
-                $"นำเข้าข้อมูลสำเร็จ (ไม่รัน Macro/VBA):\n" +
-                $"- อัตราจ่ายปกติ: {summary.PayoutRatesImported} รายการ\n" +
-                $"- เลขอั้น: {summary.LimitsImported} รายการ\n" +
-                $"- รายการโพย: {summary.BetLinesImported:#,##0} รายการ\n" +
-                $"- ผลรางวัล: {summary.ResultsImported} ช่อง{warnText}",
+                detailText + warnText,
                 "นำเข้าสำเร็จ",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);

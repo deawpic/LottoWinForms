@@ -402,6 +402,31 @@ public sealed class LottoRepository(SqliteConnectionFactory factory) : ILottoRep
                 new { SlipId = slipId, PeriodId = periodId },
                 cancellationToken: ct)), ct);
 
+    public Task<int> DeleteSlipsByEntryModeAsync(long periodId, EntryMode mode, CancellationToken ct = default) =>
+        factory.RunInImmediateTransactionAsync(async conn =>
+        {
+            string entryMode = mode.ToDbCode();
+            await conn.ExecuteAsync(new CommandDefinition(
+                """
+                DELETE FROM bet_lines
+                WHERE period_id = @PeriodId
+                  AND slip_id IN (
+                      SELECT id FROM bet_slips
+                      WHERE period_id = @PeriodId AND entry_mode = @EntryMode
+                  );
+                """,
+                new { PeriodId = periodId, EntryMode = entryMode },
+                cancellationToken: ct));
+
+            return await conn.ExecuteAsync(new CommandDefinition(
+                """
+                DELETE FROM bet_slips
+                WHERE period_id = @PeriodId AND entry_mode = @EntryMode;
+                """,
+                new { PeriodId = periodId, EntryMode = entryMode },
+                cancellationToken: ct));
+        }, ct);
+
     public Task<(int DeletedRows, decimal DeletedAmount)> DeleteBetLinesAsync(
         long periodId,
         IReadOnlyList<long> lineIds,
