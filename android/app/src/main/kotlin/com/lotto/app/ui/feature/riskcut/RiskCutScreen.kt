@@ -363,15 +363,43 @@ private fun FormulaSummaryCard(res: FormulaResult, accent: Color) {
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(10.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(res.formula.thaiLabel, style = MaterialTheme.typography.titleMedium, color = accent, fontWeight = FontWeight.Bold)
-                Text("เพดานตัด: ${formatBaht(res.cutLimit)}", style = MaterialTheme.typography.labelMedium.merge(TabularNumStyle), color = LottoColors.TextSecondary)
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    res.formula.thaiLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = accent,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "เพดานตัด: ${formatBaht(res.cutLimit)}",
+                    style = MaterialTheme.typography.labelMedium.merge(TabularNumStyle),
+                    color = LottoColors.TextSecondary,
+                )
             }
-            Spacer(Modifier.height(4.dp))
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("เก็บ: ${formatBaht(res.totalKeep)} บ.", style = MaterialTheme.typography.bodyMedium.merge(TabularNumStyle))
-                Text("ส่ง: ${formatBaht(res.totalSend)} บ.", style = MaterialTheme.typography.bodyMedium.merge(TabularNumStyle))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "เก็บ: ${formatBaht(res.totalKeep)} บ.",
+                    style = MaterialTheme.typography.bodyMedium.merge(TabularNumStyle),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    "ส่ง: ${formatBaht(res.totalSend)} บ.",
+                    style = MaterialTheme.typography.bodyMedium.merge(TabularNumStyle),
+                )
             }
             Text(
                 "กำไร Min: ${formatBaht(res.minIncomeWithAdj)}  |  Max: ${formatBaht(res.maxIncomeWithAdj)}",
@@ -403,79 +431,89 @@ private fun IncomeChartTab(report: RiskCutReport) {
     val minY = (allVals.minOrNull() ?: 0f)
     val maxY = (allVals.maxOrNull() ?: 1f).let { if (it <= minY) minY + 1f else it }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            "กราฟ Income's Analysis — ${report.betType.thaiLabel}",
-            style = MaterialTheme.typography.titleMedium,
-            color = LottoColors.TextPrimary,
-        )
-        Text(
-            "แกนตั้ง: กำไร / ขาดทุน (บาท) • ช่วง ${formatBaht(BigDecimal.valueOf(minY.toDouble()))} ถึง ${formatBaht(BigDecimal.valueOf(maxY.toDouble()))}",
-            style = MaterialTheme.typography.labelMedium.merge(TabularNumStyle),
-            color = LottoColors.TextSecondary,
-        )
-        Spacer(Modifier.height(6.dp))
-
-        // Legend with Thai text rendered natively by Compose (zero tofu boxes)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LegendDot("สูตร 1", LottoColors.Formula1)
-            LegendDot("สูตร 2", LottoColors.Formula2)
-            LegendDot("สูตร 3", LottoColors.Formula3)
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        Card(
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-            modifier = Modifier.fillMaxWidth().height(280.dp),
-        ) {
-            Canvas(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-                val w = size.width
-                val h = size.height
-                val spanY = (maxY - minY).coerceAtLeast(1f)
-
-                // Zero reference line
-                if (minY <= 0f && maxY >= 0f) {
-                    val zeroY = h - ((0f - minY) / spanY) * h
-                    drawLine(
-                        color = Color(0xFF94A3B8),
-                        start = Offset(0f, zeroY),
-                        end = Offset(w, zeroY),
-                        strokeWidth = 2f,
-                    )
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 16.dp),
+    ) {
+        item(key = "income_chart_header") {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    "กราฟ Income's Analysis — ${report.betType.thaiLabel}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = LottoColors.TextPrimary,
+                )
+                Text(
+                    "แกนตั้ง: กำไร / ขาดทุน (บาท) • ช่วง ${formatBaht(BigDecimal.valueOf(minY.toDouble()))} ถึง ${formatBaht(BigDecimal.valueOf(maxY.toDouble()))}",
+                    style = MaterialTheme.typography.labelMedium.merge(TabularNumStyle),
+                    color = LottoColors.TextSecondary,
+                )
+                Spacer(Modifier.height(2.dp))
+                // Legend with Thai text rendered natively by Compose (zero tofu boxes)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LegendDot("สูตร 1", LottoColors.Formula1)
+                    LegendDot("สูตร 2", LottoColors.Formula2)
+                    LegendDot("สูตร 3", LottoColors.Formula3)
                 }
-
-                // Grid lines
-                for (i in 0..4) {
-                    val gy = h * i / 4f
-                    drawLine(color = Color(0xFFE2E8F0), start = Offset(0f, gy), end = Offset(w, gy), strokeWidth = 1f)
-                }
-
-                fun drawSeries(values: List<Float>, color: Color) {
-                    if (values.size < 2) return
-                    val path = Path()
-                    val stepX = w / (values.size - 1).coerceAtLeast(1)
-                    values.forEachIndexed { idx, v ->
-                        val x = idx * stepX
-                        val y = h - ((v - minY) / spanY) * h
-                        if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                    }
-                    drawPath(path = path, color = color, style = Stroke(width = 4f))
-                }
-
-                drawSeries(f1Series, LottoColors.Formula1)
-                drawSeries(f2Series, LottoColors.Formula2)
-                drawSeries(f3Series, LottoColors.Formula3)
             }
         }
 
-        Spacer(Modifier.height(10.dp))
-        FormulaSummaryCard(report.formula1, LottoColors.Formula1)
-        Spacer(Modifier.height(6.dp))
-        FormulaSummaryCard(report.formula2, LottoColors.Formula2)
-        Spacer(Modifier.height(6.dp))
-        FormulaSummaryCard(report.formula3, LottoColors.Formula3)
+        item(key = "income_chart_canvas") {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+                modifier = Modifier.fillMaxWidth().height(260.dp),
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+                    val w = size.width
+                    val h = size.height
+                    val spanY = (maxY - minY).coerceAtLeast(1f)
+
+                    // Zero reference line
+                    if (minY <= 0f && maxY >= 0f) {
+                        val zeroY = h - ((0f - minY) / spanY) * h
+                        drawLine(
+                            color = Color(0xFF94A3B8),
+                            start = Offset(0f, zeroY),
+                            end = Offset(w, zeroY),
+                            strokeWidth = 2f,
+                        )
+                    }
+
+                    // Grid lines
+                    for (i in 0..4) {
+                        val gy = h * i / 4f
+                        drawLine(color = Color(0xFFE2E8F0), start = Offset(0f, gy), end = Offset(w, gy), strokeWidth = 1f)
+                    }
+
+                    fun drawSeries(values: List<Float>, color: Color) {
+                        if (values.size < 2) return
+                        val path = Path()
+                        val stepX = w / (values.size - 1).coerceAtLeast(1)
+                        values.forEachIndexed { idx, v ->
+                            val x = idx * stepX
+                            val y = h - ((v - minY) / spanY) * h
+                            if (idx == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                        }
+                        drawPath(path = path, color = color, style = Stroke(width = 4f))
+                    }
+
+                    drawSeries(f1Series, LottoColors.Formula1)
+                    drawSeries(f2Series, LottoColors.Formula2)
+                    drawSeries(f3Series, LottoColors.Formula3)
+                }
+            }
+        }
+
+        item(key = "income_formula_1") {
+            FormulaSummaryCard(report.formula1, LottoColors.Formula1)
+        }
+        item(key = "income_formula_2") {
+            FormulaSummaryCard(report.formula2, LottoColors.Formula2)
+        }
+        item(key = "income_formula_3") {
+            FormulaSummaryCard(report.formula3, LottoColors.Formula3)
+        }
     }
 }
 
